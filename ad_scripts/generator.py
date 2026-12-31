@@ -32,7 +32,7 @@ def generate_stems(product: str, format_: str, n: int = 20) -> list[StemHook]:
     """Call DeepSeek to generate n stem hooks. Returns parsed StemHook list."""
     client = _get_client()
     prompt = stem_hooks_prompt(product, format_, n)
-    raw = _chat(client, prompt, temperature=1.3)
+    raw = _chat(client, prompt, temperature=1.0)
 
     seen: dict[int, StemHook] = {}
     for line in raw.splitlines():
