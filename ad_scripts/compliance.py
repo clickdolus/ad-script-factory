@@ -1,5 +1,6 @@
 """Compliance checking for ad scripts — banned phrases per product line."""
 
+import re
 from typing import NamedTuple
 
 BANNED: dict[str, list[str]] = {
@@ -23,6 +24,7 @@ BANNED: dict[str, list[str]] = {
         "slide into my dms",
         "message me",
         "text me",
+        "reply to get quote",
         "guaranteed coverage",
         "best medicare plan",
         "government is giving away",
@@ -52,6 +54,25 @@ BANNED: dict[str, list[str]] = {
     ],
 }
 
+# Banned for aca specifically (direct solicitation)
+BANNED_ACA_EXTRA: list[str] = [
+    "dm me",
+    "text me",
+    "reply to get quote",
+]
+
+# Phrases that imply we are an insurer, not a comparison tool — all products
+BANNED_INSURER_IMPERSONATION: list[str] = [
+    "agent calls back",
+    "agent calls",
+    "we'll walk you through",
+    "claims approved",
+    "submit a claim",
+    "bundle auto and home",
+    "sign up",
+    "welcome.",
+]
+
 # Banned CTA phrases (apply to all products)
 BANNED_CTA_GLOBAL: list[str] = [
     "act now or lose coverage",
@@ -60,6 +81,17 @@ BANNED_CTA_GLOBAL: list[str] = [
     "operators standing by 24/7",
 ]
 
+# Regex for dollar amounts and percentages
+_DOLLAR_RE = re.compile(r'\$[\d,]+(?:\.\d+)?')
+_PERCENT_RE = re.compile(r'\b\d+(?:\.\d+)?%')
+
+
+def extract_numbers(text: str) -> set[str]:
+    """Extract dollar amounts and percentages from text, normalized (no commas)."""
+    dollars = {m.group().replace(',', '') for m in _DOLLAR_RE.finditer(text)}
+    percents = {m.group() for m in _PERCENT_RE.finditer(text)}
+    return dollars | percents
+
 
 class ComplianceViolation(NamedTuple):
     field: str
@@ -67,8 +99,23 @@ class ComplianceViolation(NamedTuple):
     reason: str
 
 
-def check_script(product: str, hook: str, body: str, cta: str, visual_notes: str = "") -> list[ComplianceViolation]:
-    """Return a list of compliance violations found in the script fields."""
+def check_script(
+    product: str,
+    hook: str,
+    body: str,
+    cta: str,
+    visual_notes: str = "",
+    stem: str = "",
+) -> list[ComplianceViolation]:
+    """Return a list of compliance violations found in the script fields.
+
+    Args:
+        product: Product line key (auto, medicare, final_expense, aca).
+        hook/body/cta/visual_notes: Script fields to check.
+        stem: Original stem hook text. When provided, any dollar amount or
+              percentage in the script that was NOT in the stem is flagged as
+              an invented figure.
+    """
     violations: list[ComplianceViolation] = []
     product_banned = BANNED.get(product, [])
 
@@ -82,28 +129,68 @@ def check_script(product: str, hook: str, body: str, cta: str, visual_notes: str
     for field_name, text in fields.items():
         lower = text.lower()
 
+        # Product-specific banned phrases
         for phrase in product_banned:
             if phrase.lower() in lower:
-                violations.append(
-                    ComplianceViolation(
+                violations.append(ComplianceViolation(
+                    field=field_name,
+                    phrase=phrase,
+                    reason=f"Banned phrase for {product.upper()} ads",
+                ))
+
+        # ACA extra direct-solicitation phrases
+        if product == "aca":
+            for phrase in BANNED_ACA_EXTRA:
+                if phrase.lower() in lower:
+                    violations.append(ComplianceViolation(
                         field=field_name,
                         phrase=phrase,
-                        reason=f"Banned for {product.upper()} ads",
-                    )
-                )
+                        reason="Direct solicitation banned for ACA ads",
+                    ))
 
+        # Insurer-impersonation phrases (all products)
+        for phrase in BANNED_INSURER_IMPERSONATION:
+            if phrase.lower() in lower:
+                violations.append(ComplianceViolation(
+                    field=field_name,
+                    phrase=phrase,
+                    reason="Implies we are an insurer, not a comparison tool",
+                ))
+
+        # Global high-pressure CTA phrases
         for phrase in BANNED_CTA_GLOBAL:
             if phrase.lower() in lower:
-                violations.append(
-                    ComplianceViolation(
+                violations.append(ComplianceViolation(
+                    field=field_name,
+                    phrase=phrase,
+                    reason="Globally banned high-pressure CTA phrase",
+                ))
+
+    # Invented numbers check — only when a stem is provided
+    if stem:
+        allowed_numbers = extract_numbers(stem)
+        all_script_text = " ".join([hook, body, cta, visual_notes])
+        script_numbers = extract_numbers(all_script_text)
+        invented = script_numbers - allowed_numbers
+        for num in sorted(invented):
+            # Find which field(s) contain the invented number
+            for field_name, text in fields.items():
+                if num in extract_numbers(text):
+                    violations.append(ComplianceViolation(
                         field=field_name,
-                        phrase=phrase,
-                        reason="Globally banned high-pressure CTA phrase",
-                    )
-                )
+                        phrase=num,
+                        reason=f"Invented figure not present in stem (allowed: {sorted(allowed_numbers) or 'none'})",
+                    ))
 
     return violations
 
 
-def is_compliant(product: str, hook: str, body: str, cta: str, visual_notes: str = "") -> bool:
-    return len(check_script(product, hook, body, cta, visual_notes)) == 0
+def is_compliant(
+    product: str,
+    hook: str,
+    body: str,
+    cta: str,
+    visual_notes: str = "",
+    stem: str = "",
+) -> bool:
+    return len(check_script(product, hook, body, cta, visual_notes, stem=stem)) == 0

@@ -1,5 +1,29 @@
 """Prompt templates for stem hook generation and full script expansion."""
 
+# What we actually are — injected into every prompt to prevent model drift.
+PRODUCT_TRUTH: dict[str, str] = {
+    "auto": (
+        "PRODUCT TRUTH: This is a FREE COMPARISON TOOL. We show quotes from multiple insurers "
+        "side by side. We do NOT process claims, offer bundling, call the user back, or sign anyone up. "
+        "No agent contacts the user. The ONLY action we drive is: see your quotes."
+    ),
+    "medicare": (
+        "PRODUCT TRUTH: This is a FREE COMPARISON TOOL for Medicare plans. We do NOT enroll anyone "
+        "or promise an agent callback unless the user explicitly requests it. "
+        "The ONLY action we drive is: compare plans."
+    ),
+    "final_expense": (
+        "PRODUCT TRUTH: This is a FREE QUOTE COMPARISON tool for final expense insurance. "
+        "We do NOT show claim examples or guarantee outcomes. "
+        "The ONLY action we drive is: get quotes or see rates."
+    ),
+    "aca": (
+        "PRODUCT TRUTH: This is a FREE ACA PLAN COMPARISON tool. We do NOT guarantee subsidies, "
+        "enroll anyone, or promise specific premium amounts. "
+        "The ONLY action we drive is: see plans and prices."
+    ),
+}
+
 FORMAT_DESCRIPTIONS: dict[str, str] = {
     "yapper": (
         "fast-paced talking-head TikTok/Reels style. High energy, direct camera address, "
@@ -68,8 +92,11 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
     product_ctx = PRODUCT_CONTEXT[product]
     format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
+    truth = PRODUCT_TRUTH[product]
 
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
+
+{truth}
 
 Generate exactly {n} unique "stem hooks" for a {format_} ad about {product_ctx}
 
@@ -93,8 +120,11 @@ def full_script_prompt(product: str, format_: str, stem: str) -> str:
     product_ctx = PRODUCT_CONTEXT[product]
     format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
+    truth = PRODUCT_TRUTH[product]
 
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
+
+{truth}
 
 Expand the following stem hook into a complete {format_} ad script about {product_ctx}
 
@@ -104,6 +134,14 @@ STEM HOOK:
 {stem}
 
 {compliance}
+
+CRITICAL CONSTRAINTS (violations will be rejected):
+- Do NOT invent named agents, advisors, or company representatives.
+- Do NOT invent dollar amounts or percentages not present in the stem hook.
+- Do NOT depict claim submission, claim approval, or any post-purchase insurer interaction.
+- Do NOT pitch bundling as a product feature — we compare, we do not sell bundles.
+- Do NOT show or imply sign-up, enrollment, or account creation within the ad.
+- The CTA must drive the viewer to see/compare quotes only.
 
 Write the full script and return ONLY valid JSON with exactly these fields:
 {{

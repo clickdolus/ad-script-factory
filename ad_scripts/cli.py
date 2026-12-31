@@ -62,7 +62,10 @@ def _select_indices(stems, arg_select: str | None) -> list[int]:
 
 
 def _run_compliance(product: str, script: AdScript) -> bool:
-    violations = check_script(product, script.hook, script.body, script.cta, script.visual_notes)
+    violations = check_script(
+        product, script.hook, script.body, script.cta, script.visual_notes,
+        stem=script.stem,
+    )
     if violations:
         print(f"\n  ⚠  COMPLIANCE VIOLATIONS ({len(violations)}):", file=sys.stderr)
         for v in violations:
@@ -184,6 +187,7 @@ def cmd_check(args):
             s.get("body", ""),
             s.get("cta", ""),
             s.get("visual_notes", ""),
+            stem=s.get("meta", {}).get("stem", ""),
         )
         if violations:
             any_violation = True
