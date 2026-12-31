@@ -131,13 +131,18 @@ def cmd_stems(args):
 def cmd_expand(args):
     """Expand a single stem hook from stdin, --stem text, or --stem-index."""
     if args.stem_index is not None:
-        print(f"Generating stems to find index #{args.stem_index} ...")
-        stems = generate_stems(args.product, args.format)
-        stem_map = {s.index: s for s in stems}
+        if args.stems_file:
+            with open(args.stems_file) as f:
+                data = json.load(f)
+            stem_map = {s["index"]: s["text"] for s in data}
+        else:
+            print(f"Generating stems to find index #{args.stem_index} ...")
+            stems = generate_stems(args.product, args.format)
+            stem_map = {s.index: s.text for s in stems}
         if args.stem_index not in stem_map:
-            print(f"Error: index {args.stem_index} not in generated stems (got {sorted(stem_map)}).", file=sys.stderr)
+            print(f"Error: index {args.stem_index} not found (available: {sorted(stem_map)}).", file=sys.stderr)
             sys.exit(1)
-        stem_text = stem_map[args.stem_index].text
+        stem_text = stem_map[args.stem_index]
         print(f"Stem: {stem_text}\n")
     elif args.stem:
         stem_text = args.stem
@@ -233,7 +238,8 @@ def build_parser() -> argparse.ArgumentParser:
     # expand
     p_exp = sub.add_parser("expand", parents=[parent], help="Expand a single stem hook into a full script")
     p_exp.add_argument("--stem", metavar="TEXT", help="Stem hook text (or omit to enter interactively)")
-    p_exp.add_argument("--stem-index", type=int, metavar="N", help="Generate stems and expand the Nth one")
+    p_exp.add_argument("--stem-index", type=int, metavar="N", help="Expand the Nth stem (from --stems-file or a fresh generation)")
+    p_exp.add_argument("--stems-file", metavar="FILE", help="JSON file saved by 'stems -o' to pick --stem-index from")
     p_exp.set_defaults(func=cmd_expand)
 
     # check
