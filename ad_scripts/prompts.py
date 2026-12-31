@@ -96,7 +96,9 @@ COMPLIANCE_REMINDERS: dict[str, str] = {
     ),
     "auto": (
         "COMPLIANCE: Never say 'lowest rates guaranteed', 'we beat any price', or "
-        "'price match guarantee'. Savings claims must reflect actual typical customer savings."
+        "'price match guarantee'. Savings claims must reflect actual typical customer savings. "
+        "CTA REQUIREMENT: The CTA must include 'quotes from multiple insurers side by side', "
+        "'free', and 'no sign-up' (or equivalent no-commitment language). No agent language."
     ),
 }
 
