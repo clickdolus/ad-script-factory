@@ -86,7 +86,7 @@ VISUAL NOTES RULES:
 - Follow the format's visual style (yapper = handheld talking-head, fast cuts; yapper_ten_beat = slower conversational pace, voice-memo rhythm; podcast = static or mild B-roll; drama = cinematic; reaction = split-screen/overlay).
 - TEXT OVERLAYS follow the same no-hype rule as spoken copy. Banned on screen: "ACT NOW!", "SAVE BIG TODAY!!", "LIMITED TIME!", "DON'T MISS OUT!", exclamation-heavy stacked bullets. Allowed: factual callouts ("free", "no sign-up", "no calls") and concrete details ("page four", a dollar figure from the stem).
 - One overlay per key point. No stacked benefit bullets on screen.
-- No insurer logos, no claim imagery, no sign-up screens.
+- No insurer logos, no insurance-settlement or adjustment scenes, no sign-up screens.
 """
 
 LATER_PROGRESS_RULE = """
@@ -134,7 +134,7 @@ PRODUCT TRUTH: Refer to the product truth above. Do not invent features, flows, 
 
 NARRATIVE VOICE:
 - yapper: first-person only; never open with "A 29-year-old..." or "Meet Maya..."
-- drama: hook voice must match body voice; character dialogue is first-person, narrator/V.O. is third-person; never mix without an explicit scene transition
+- drama: if the body uses scene headings (INT./EXT.) and character dialogue, the hook MUST match that format — either a scene description cold open ("EXT. DRIVEWAY — DUSK. A renewal letter sits on the tailgate.") or a line of in-scene dialogue. NEVER open with a first-person talking-head monologue ("I'm a 44-year-old...") when the body is screenplay format — that is a Yapper hook on a Drama body and is forbidden. The hook and body must use the same narrative mode throughout.
 - podcast: two or more speakers in first-person dialogue; no third-person narrator; open mid-conversation; both speakers need reactions, interruptions, and questions — never make one a prop for the other's pitch
 - reaction: first-person reaction to a named object or event in the first line; "Look at this..." or "I can't believe..."
 """
