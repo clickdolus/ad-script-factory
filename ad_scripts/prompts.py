@@ -24,6 +24,27 @@ PRODUCT_TRUTH: dict[str, str] = {
     ),
 }
 
+NARRATIVE_VOICE: dict[str, str] = {
+    "yapper": (
+        "NARRATIVE VOICE: First-person only. The speaker is the subject of the hook. "
+        "Never open with 'A 29-year-old...' or 'Meet Maya...' — that's narrator voice, not yapper voice."
+    ),
+    "drama": (
+        "NARRATIVE VOICE: Character dialogue is first-person; narrator/V.O. is third-person. "
+        "The hook MUST use the same voice as the body. Never mix narrator hook + first-person character body "
+        "without an explicit transition."
+    ),
+    "podcast": (
+        "NARRATIVE VOICE: Two or more speakers in first-person dialogue. No third-person narrator. "
+        "Open mid-conversation. Both speakers must have reactions, interruptions, and questions — "
+        "never make one a prop for the other's pitch."
+    ),
+    "reaction": (
+        "NARRATIVE VOICE: First-person reaction to a specific object/event. "
+        "'Look at this...' or 'I can't believe...' The reaction object must be named in the first line."
+    ),
+}
+
 FORMAT_DESCRIPTIONS: dict[str, str] = {
     "yapper": (
         "fast-paced talking-head TikTok/Reels style. High energy, direct camera address, "
@@ -93,10 +114,13 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
     format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
+    voice = NARRATIVE_VOICE[format_]
 
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
 
 {truth}
+
+{voice}
 
 Generate exactly {n} unique "stem hooks" for a {format_} ad about {product_ctx}
 
@@ -121,10 +145,13 @@ def full_script_prompt(product: str, format_: str, stem: str) -> str:
     format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
+    voice = NARRATIVE_VOICE[format_]
 
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
 
 {truth}
+
+{voice}
 
 Expand the following stem hook into a complete {format_} ad script about {product_ctx}
 
