@@ -3,6 +3,13 @@
 import re
 from typing import NamedTuple
 
+# Negation words that make an immediately following banned phrase compliant.
+# e.g. "no agent calls" or "without sign up" should NOT be flagged.
+_NEGATION_RE = re.compile(
+    r'\b(no|without|zero|never|not)\s+$',
+    re.IGNORECASE,
+)
+
 BANNED: dict[str, list[str]] = {
     "aca": [
         "guaranteed $0 premium",
@@ -86,6 +93,18 @@ _DOLLAR_RE = re.compile(r'\$[\d,]+(?:\.\d+)?')
 _PERCENT_RE = re.compile(r'\b\d+(?:\.\d+)?%')
 
 
+def _is_negated(text_lower: str, phrase_lower: str) -> bool:
+    """Return True if every occurrence of phrase in text is immediately preceded by a negation word."""
+    matches = list(re.finditer(re.escape(phrase_lower), text_lower))
+    if not matches:
+        return False
+    for m in matches:
+        prefix = text_lower[:m.start()]
+        if not _NEGATION_RE.search(prefix):
+            return False
+    return True
+
+
 def extract_numbers(text: str) -> set[str]:
     """Extract dollar amounts and percentages from text, normalized (no commas)."""
     dollars = {m.group().replace(',', '') for m in _DOLLAR_RE.finditer(text)}
@@ -131,7 +150,8 @@ def check_script(
 
         # Product-specific banned phrases
         for phrase in product_banned:
-            if phrase.lower() in lower:
+            pl = phrase.lower()
+            if pl in lower and not _is_negated(lower, pl):
                 violations.append(ComplianceViolation(
                     field=field_name,
                     phrase=phrase,
@@ -141,7 +161,8 @@ def check_script(
         # ACA extra direct-solicitation phrases
         if product == "aca":
             for phrase in BANNED_ACA_EXTRA:
-                if phrase.lower() in lower:
+                pl = phrase.lower()
+                if pl in lower and not _is_negated(lower, pl):
                     violations.append(ComplianceViolation(
                         field=field_name,
                         phrase=phrase,
@@ -150,7 +171,8 @@ def check_script(
 
         # Insurer-impersonation phrases (all products)
         for phrase in BANNED_INSURER_IMPERSONATION:
-            if phrase.lower() in lower:
+            pl = phrase.lower()
+            if pl in lower and not _is_negated(lower, pl):
                 violations.append(ComplianceViolation(
                     field=field_name,
                     phrase=phrase,
