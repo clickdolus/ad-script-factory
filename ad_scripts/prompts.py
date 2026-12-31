@@ -32,6 +32,15 @@ HARD RULES:
 - Read every line aloud in your head before output — if it sounds like a brochure, rewrite it
 """
 
+LATER_PROGRESS_RULE = """
+LATER PROGRESS BEAT:
+- Include this beat ONLY if the input variables include a post-switch outcome figure
+  (e.g. "now paying $X/month", "saving $Y/month after switching").
+- If the input includes that figure, write the beat using EXACTLY that figure.
+- If the input does NOT include it, skip the beat entirely. Do not invent an outcome.
+- Never derive an annual figure from a monthly one (no $70/month -> $840/year).
+"""
+
 PRODUCT_TRUTH: dict[str, str] = {
     "auto": (
         "Free comparison tool. Shows quotes from multiple insurers side by side. "
@@ -181,6 +190,7 @@ def full_script_prompt(product: str, format_: str, stem: str) -> str:
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
 {YAPPER_TEN_BEAT_PROMPT}
+{LATER_PROGRESS_RULE}
 Expand the following stem hook into a complete Yapper ten-beat ad script about {product_ctx}
 
 STEM HOOK:
