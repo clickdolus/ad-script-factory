@@ -1,49 +1,41 @@
 """Prompt templates for stem hook generation and full script expansion."""
 
-# What we actually are — injected into every prompt to prevent model drift.
 PRODUCT_TRUTH: dict[str, str] = {
     "auto": (
-        "PRODUCT TRUTH: This is a FREE COMPARISON TOOL. We show quotes from multiple insurers "
-        "side by side. We do NOT process claims, offer bundling, call the user back, or sign anyone up. "
-        "No agent contacts the user. The ONLY action we drive is: see your quotes."
+        "Free comparison tool. Shows quotes from multiple auto insurers side by side. "
+        "No agents call back. No claim processing. No direct sign-up. No bundling pitch. "
+        "The only CTA is to see your quotes."
     ),
     "medicare": (
-        "PRODUCT TRUTH: This is a FREE COMPARISON TOOL for Medicare plans. We do NOT enroll anyone "
-        "or promise an agent callback unless the user explicitly requests it. "
-        "The ONLY action we drive is: compare plans."
+        "Free comparison tool. Shows quotes from multiple Medicare plans side by side. "
+        "No agents call back. No enrollment. No direct sign-up. "
+        "The only CTA is to see your quotes."
     ),
     "final_expense": (
-        "PRODUCT TRUTH: This is a FREE QUOTE COMPARISON tool for final expense insurance. "
-        "We do NOT show claim examples or guarantee outcomes. "
-        "The ONLY action we drive is: get quotes or see rates."
+        "Free comparison tool. Shows quotes from multiple final expense insurers side by side. "
+        "No agents call back. No claim examples. No direct sign-up. "
+        "The only CTA is to see your quotes."
     ),
     "aca": (
-        "PRODUCT TRUTH: This is a FREE ACA PLAN COMPARISON tool. We do NOT guarantee subsidies, "
-        "enroll anyone, or promise specific premium amounts. "
-        "The ONLY action we drive is: see plans and prices."
+        "Free comparison tool. Shows quotes from multiple ACA plans side by side. "
+        "No agents call back. No enrollment. No direct sign-up. "
+        "The only CTA is to see your quotes."
     ),
 }
 
-NARRATIVE_VOICE: dict[str, str] = {
-    "yapper": (
-        "NARRATIVE VOICE: First-person only. The speaker is the subject of the hook. "
-        "Never open with 'A 29-year-old...' or 'Meet Maya...' — that's narrator voice, not yapper voice."
-    ),
-    "drama": (
-        "NARRATIVE VOICE: Character dialogue is first-person; narrator/V.O. is third-person. "
-        "The hook MUST use the same voice as the body. Never mix narrator hook + first-person character body "
-        "without an explicit transition."
-    ),
-    "podcast": (
-        "NARRATIVE VOICE: Two or more speakers in first-person dialogue. No third-person narrator. "
-        "Open mid-conversation. Both speakers must have reactions, interruptions, and questions — "
-        "never make one a prop for the other's pitch."
-    ),
-    "reaction": (
-        "NARRATIVE VOICE: First-person reaction to a specific object/event. "
-        "'Look at this...' or 'I can't believe...' The reaction object must be named in the first line."
-    ),
-}
+SHARED_CONSTRAINTS = """
+CLAIMS CONSTRAINT: Do not mention claims, claim speed, claim processing, claim approval, or claim service quality. The comparison tool only shows price and coverage quotes. Focus on price and coverage comparison only.
+
+FABRICATED NUMBER CONSTRAINT: Do not invent any dollar figure, percentage, or time duration that was not provided in the input variables. Do not derive annual figures from monthly inputs (e.g., do not turn "$80/month" into "almost $1,000/year").
+
+PRODUCT TRUTH: This is a free comparison tool. It shows quotes side by side. No agents call back. No one signs the viewer up. No enrollment. The only CTA is to see your quotes.
+
+NARRATIVE VOICE:
+- yapper: first-person only; never open with "A 29-year-old..." or "Meet Maya..."
+- drama: hook voice must match body voice; character dialogue is first-person, narrator/V.O. is third-person; never mix without an explicit scene transition
+- podcast: two or more speakers in first-person dialogue; no third-person narrator; open mid-conversation; both speakers need reactions, interruptions, and questions — never make one a prop for the other's pitch
+- reaction: first-person reaction to a named object or event in the first line; "Look at this..." or "I can't believe..."
+"""
 
 FORMAT_DESCRIPTIONS: dict[str, str] = {
     "yapper": (
@@ -67,8 +59,8 @@ FORMAT_DESCRIPTIONS: dict[str, str] = {
 PRODUCT_CONTEXT: dict[str, str] = {
     "auto": (
         "auto insurance. Target audience: drivers frustrated with high premiums or bad service. "
-        "Key pain points: unexpected rate hikes, confusing policies, slow claims. "
-        "Key benefits: savings, fast claims, bundling discounts."
+        "Key pain points: unexpected rate hikes, confusing policies. "
+        "Key benefits: price comparison, coverage comparison, no pressure."
     ),
     "medicare": (
         "Medicare supplemental/Advantage insurance. Target audience: adults 64-67 approaching "
@@ -114,26 +106,21 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
     format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
-    voice = NARRATIVE_VOICE[format_]
 
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
 
-{truth}
-
-{voice}
-
+PRODUCT TRUTH: {truth}
+{SHARED_CONSTRAINTS}
 Generate exactly {n} unique "stem hooks" for a {format_} ad about {product_ctx}
 
 Ad format: {format_desc}
 
 Each stem hook is 1-2 sentences that establish:
 - CHARACTER: who the protagonist is (be specific — age, job, situation)
-- SITUATION: the exact moment/problem they're facing
+- SITUATION: the exact moment/problem they're facing (rate hikes or confusing policies only — no claim situations)
 - EMOTION: what they're feeling right now
 
 {compliance}
-
-CLAIMS CONSTRAINT: Do NOT write stems whose situation is about a claim, claim delay, claim denial, or claim experience. Pain points must be about rate hikes, confusing policies, or high premiums — not claims.
 
 Output ONLY a numbered list 1-{n}. No headers, no explanations, no extra text.
 Each item on its own line. Example format:
@@ -147,14 +134,11 @@ def full_script_prompt(product: str, format_: str, stem: str) -> str:
     format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
-    voice = NARRATIVE_VOICE[format_]
 
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
 
-{truth}
-
-{voice}
-
+PRODUCT TRUTH: {truth}
+{SHARED_CONSTRAINTS}
 Expand the following stem hook into a complete {format_} ad script about {product_ctx}
 
 Ad format: {format_desc}
@@ -163,15 +147,6 @@ STEM HOOK:
 {stem}
 
 {compliance}
-
-CRITICAL CONSTRAINTS (violations will be rejected):
-- Do NOT invent named agents, advisors, or company representatives.
-- Do NOT invent dollar amounts or percentages not present in the stem hook.
-- Do NOT depict claim submission, claim approval, or any post-purchase insurer interaction.
-- Do NOT pitch bundling as a product feature — we compare, we do not sell bundles.
-- Do NOT show or imply sign-up, enrollment, or account creation within the ad.
-- The CTA must drive the viewer to see/compare quotes only.
-- CLAIMS CONSTRAINT: Do NOT mention claims, claim speed, claim processing, claim approval, or claim service quality. The comparison tool shows price and coverage quotes only. If the script needs to address "is cheap actually good?", address it through price and coverage comparison only — never through claims-related proof.
 
 Write the full script and return ONLY valid JSON with exactly these fields:
 {{
