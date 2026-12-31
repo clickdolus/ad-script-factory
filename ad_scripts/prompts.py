@@ -2,24 +2,24 @@
 
 PRODUCT_TRUTH: dict[str, str] = {
     "auto": (
-        "Free quote comparison. The viewer fills out basic info and gets connected to a licensed "
-        "insurance agent who provides quotes from multiple insurers. The viewer does not sign up "
-        "directly. No enrollment on the page. CTA is to see your quotes / get matched with an agent."
+        "Free comparison tool. Shows quotes from multiple insurers side by side. "
+        "NO agents call back. NO sign-up. The viewer compares and decides themselves. "
+        "CTA is to see your quotes."
     ),
     "medicare": (
         "Free plan comparison. The viewer fills out basic info and gets connected to a licensed "
         "Medicare agent who provides plan options. No direct enrollment on the page. "
-        "CTA is to see your plan options / get matched with an agent."
+        "CTA is to get matched with a licensed agent."
     ),
     "final_expense": (
-        "Free quote comparison. The viewer fills out basic info and gets connected to a licensed "
-        "final expense agent who provides quotes. No direct sign-up on the page. "
-        "CTA is to see your quotes / get matched with an agent."
+        "Free comparison tool. Shows quotes from multiple final expense insurers side by side. "
+        "NO agents call back. NO sign-up. "
+        "CTA is to see your quotes."
     ),
     "aca": (
         "Free plan comparison. The viewer fills out basic info and gets connected to a licensed "
         "ACA agent who provides plan options. No direct enrollment on the page. "
-        "CTA is to see your plan options / get matched with an agent."
+        "CTA is to get matched with a licensed agent."
     ),
 }
 
@@ -28,7 +28,7 @@ CLAIMS CONSTRAINT: Do not mention claims, claim speed, claim processing, claim a
 
 FABRICATED NUMBER CONSTRAINT: Do not invent any dollar figure, percentage, or time duration that was not provided in the input variables. Do not derive annual figures from monthly inputs (e.g., do not turn "$80/month" into "almost $1,000/year").
 
-PRODUCT TRUTH: This is a free quote comparison tool. The viewer fills out basic info and gets connected to a licensed agent. No direct sign-up or enrollment on the page. The CTA is to see your quotes or get matched with an agent.
+PRODUCT TRUTH: Refer to the product truth above. Do not invent features, flows, or agent interactions that are not described there.
 
 NARRATIVE VOICE:
 - yapper: first-person only; never open with "A 29-year-old..." or "Meet Maya..."

@@ -49,6 +49,10 @@ BANNED: dict[str, list[str]] = {
         "pay out immediately",
         "instant payout",
         "tax-free guaranteed",
+        "agent calls back",
+        "agent calls",
+        "agent will call",
+        "agent will contact",
     ],
     "auto": [
         "lowest rates guaranteed",
@@ -58,6 +62,10 @@ BANNED: dict[str, list[str]] = {
         "we beat any price",
         "price match guarantee",
         "zero down guaranteed",
+        "agent calls back",
+        "agent calls",
+        "agent will call",
+        "agent will contact",
     ],
 }
 
