@@ -20,34 +20,34 @@ I'm a 44-year-old warehouse supervisor, and I just found out my neighbor pays $8
 
 ## Body
 
-HOST: So you're literally in the driveway? What are you seeing?
+GUEST: Wait, same coverage? Same trucks, same limits?
 
-GUEST: I typed in my info and there it is — quotes from multiple insurers, side by side. Same coverage, different numbers. My neighbor wasn't lying.
+HOST: That's what he said. So I'm out here with my phone, pulling up a comparison tool — and I'm seeing quotes from multiple insurers side by side.
 
-HOST: Wait — so why is his $80 less? Same coverage?
+GUEST: Side by side? Not one company at a time?
 
-GUEST: That's what I'm wondering. Is it my deductible? Some add-on I forgot about? The screen shows the coverage details right next to each price — I can actually see what I'm comparing instead of guessing.
+HOST: Side by side. And I'm noticing something: the renewal I got in the mail jumped up — nobody explained why. But when I line up the quotes, I can actually see what each one covers and what it costs.
 
-HOST: That's the part that gets me. People think cheaper means worse coverage, but if you can line up the policies, you can check that for yourself.
+GUEST: So is cheap actually good, though? That's my thing.
 
-GUEST: Exactly. I'm not sitting through a sales call or getting hounded by an agent. I'm just looking at what each one actually covers — and what it costs.
+HOST: Fair. That's why I'm not just looking at the dollar figure — I'm reading the coverage column next to it. Same limits? Same deductibles? That's the comparison that matters.
 
-HOST: So what happens next?
+GUEST: And nobody calls you?
 
-GUEST: I keep scrolling. Maybe I find something closer to what my neighbor's paying. Maybe I stay where I am — at least now I'd know why.
+HOST: Nobody calls me. No agent, no follow-up. It just shows me the quotes.
 
-HOST: No pressure, no callback?
+GUEST: Okay, that I'd actually do.
 
-GUEST: None. Just quotes, side by side. Honestly, that's all I wanted.
+HOST: That's all it is. I'm not signing anything in my driveway — I'm just finally seeing what's out there before I renew.
 
 ---
 
 ## CTA
 
-See your quotes side by side — free comparison, no agent calls, no sign-up. Just pull up the quotes and see where your premium stands.
+Pull up your own quotes and see them side by side — coverage and price, all in one place. No calls, no sign-up. Just see your quotes.
 
 ---
 
 ## Visual Notes
 
-Open on handheld smartphone shot in a driveway, natural light, host and guest framed casually like a podcast clip. Cut between two-person conversation and over-the-shoulder screen views of side-by-side quote comparisons (blur any logos). Text overlays: 'Same coverage?' and '$80/month difference' — avoid any claims-related or bundling language. Warm, low-key acoustic bed; brisk but conversational pacing. End card: 'See your quotes — free comparison tool. No agent calls.'
+Open on handheld shot of a man in a driveway, phone in hand, neighbor's truck visible in background. Cut to two-person podcast setup — warm, natural lighting, casual. Text overlays: '$80 less a month?' and 'Quotes side by side.' Mild B-roll: phone screen scrolling comparison list (blurred/illustrative), renewal notice on a kitchen counter. No agent imagery, no claim scenes, no sign-up screens. Music: light, curious, low under dialogue. Pace: conversational, quick interruptions. End card: 'See your quotes — side by side.'

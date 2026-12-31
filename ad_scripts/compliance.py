@@ -82,7 +82,13 @@ BANNED_INSURER_IMPERSONATION: list[str] = [
 
 # Claims constraint — the tool shows price/coverage only, not claims data
 BANNED_CLAIMS: list[str] = [
+    "claim",
+    "claims",
     "claim speed",
+    "claims processing",
+    "claims approved",
+    "fast on claims",
+    "drag their feet",
     "fast claims",
     "slow claim",
     "claim process",
