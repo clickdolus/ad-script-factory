@@ -34,7 +34,7 @@ def generate_stems(product: str, format_: str, n: int = 20) -> list[StemHook]:
     prompt = stem_hooks_prompt(product, format_, n)
     raw = _chat(client, prompt, temperature=1.3)
 
-    hooks: list[StemHook] = []
+    seen: dict[int, StemHook] = {}
     for line in raw.splitlines():
         line = line.strip()
         if not line:
@@ -43,13 +43,13 @@ def generate_stems(product: str, format_: str, n: int = 20) -> list[StemHook]:
         m = re.match(r"^(\d+)[.)]\s+(.+)$", line)
         if m:
             idx = int(m.group(1))
-            text = m.group(2).strip()
-            hooks.append(StemHook(index=idx, text=text))
+            if idx not in seen:  # keep first occurrence, discard repeats
+                seen[idx] = StemHook(index=idx, text=m.group(2).strip())
 
-    if not hooks:
+    if not seen:
         raise ValueError(f"Could not parse stem hooks from response:\n{raw}")
 
-    return hooks
+    return [seen[i] for i in sorted(seen)]
 
 
 def expand_stem(product: str, format_: str, stem: str) -> AdScript:
