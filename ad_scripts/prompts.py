@@ -208,8 +208,8 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
-{PSYCHOLOGY_LEVER}
 {CASHVERTISING_GUARDRAIL}
+{PSYCHOLOGY_LEVER}
 Generate exactly {n} unique "stem hooks" for a {resolved} ad about {product_ctx}
 
 Ad format: {format_desc}
@@ -262,8 +262,8 @@ def full_script_prompt(
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
-{PSYCHOLOGY_LEVER}
 {CASHVERTISING_GUARDRAIL}
+{PSYCHOLOGY_LEVER}
 {YAPPER_TEN_BEAT_PROMPT}
 {LATER_PROGRESS_RULE}
 Expand the following stem hook into a complete Yapper ten-beat ad script about {product_ctx}
@@ -289,8 +289,8 @@ Return ONLY the JSON object. No markdown fences, no extra text.
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
-{PSYCHOLOGY_LEVER}
 {CASHVERTISING_GUARDRAIL}
+{PSYCHOLOGY_LEVER}
 Expand the following stem hook into a complete {resolved} ad script about {product_ctx}
 
 Ad format: {format_desc}
