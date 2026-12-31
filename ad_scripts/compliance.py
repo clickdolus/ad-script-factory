@@ -140,6 +140,17 @@ BANNED_CLAIMS: list[str] = [
     "claim experience",
 ]
 
+# Invented outcome claims — beat 8 (later progress) must be skipped unless
+# the stem supplies the outcome; these phrases signal a fabricated result.
+OUTCOME_BANNED: list[str] = [
+    "and now i'm saving",
+    "now i save",
+    "ended up saving",
+    "after i switched",
+    "since i switched",
+    "my new rate is",
+]
+
 # Banned CTA phrases (apply to all products)
 BANNED_CTA_GLOBAL: list[str] = [
     "act now or lose coverage",
@@ -271,6 +282,16 @@ def check_script(
                     field=field_name,
                     phrase=phrase,
                     reason="Claims content banned — tool shows price/coverage quotes only",
+                ))
+
+        # Invented outcome claims (all products, all formats)
+        for phrase in OUTCOME_BANNED:
+            pl = phrase.lower()
+            if pl in lower and not _is_negated(lower, pl):
+                violations.append(ComplianceViolation(
+                    field=field_name,
+                    phrase=phrase,
+                    reason="Invented outcome claim — script must not assert savings/switch results unless stem provides them",
                 ))
 
         # Global high-pressure CTA phrases
