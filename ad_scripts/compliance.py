@@ -194,6 +194,7 @@ KILLER_AD_CHECK: list[str] = [
     "mental_movie",              # Can the viewer picture the scene?
     "inertia_named",             # Does it name why they haven't acted?
     "no_generic_claims",         # No "SO many drivers" / "tons of people"?
+    "cashvertising_drift",       # No hype/direct-mail tone patterns?
 ]
 
 # Criteria run automatically in run_quality_check()
@@ -201,6 +202,7 @@ KILLER_AD_AUTOMATED: frozenset[str] = frozenset({
     "extreme_specificity",
     "no_generic_claims",
     "single_cta",
+    "cashvertising_drift",
 })
 
 # Phrases flagged by no_generic_claims
@@ -297,6 +299,16 @@ def run_quality_check(hook: str, body: str, cta: str) -> list[QualityFlag]:
             criterion="single_cta",
             note=f"CTA may contain multiple actions: {sorted(unique_actions)}",
         ))
+
+    # cashvertising_drift — hype / direct-mail tone in any field
+    for field_text in [hook, body, cta]:
+        drift_ok, drift_reason = check_cashvertising_drift(field_text)
+        if not drift_ok:
+            flags.append(QualityFlag(
+                criterion="cashvertising_drift",
+                note=drift_reason,
+            ))
+            break  # one flag total — caller sees the reason
 
     return flags
 
@@ -409,16 +421,6 @@ def check_script(
                     field=field_name,
                     phrase=phrase,
                     reason="Claims content banned — tool shows price/coverage quotes only",
-                ))
-
-        # Cashvertising drift — hype / direct-mail tone (all products)
-        drift_ok, drift_reason = check_cashvertising_drift(text)
-        if not drift_ok:
-            for hit in [p for p in CASHVERTISING_DRIFT_PHRASES if p in lower]:
-                violations.append(ComplianceViolation(
-                    field=field_name,
-                    phrase=hit,
-                    reason=drift_reason,
                 ))
 
         # Outcome claims — only allowed when stem supplies the outcome figure
