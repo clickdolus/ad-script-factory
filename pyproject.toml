@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ad-script-factory"
+version = "0.1.0"
+description = "AI-powered ad script generator for insurance verticals"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.30",
+]
+
+[project.scripts]
+ad-scripts = "ad_scripts.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ad_scripts*"]
