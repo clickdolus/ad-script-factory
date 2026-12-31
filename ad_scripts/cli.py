@@ -212,13 +212,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     # generate
     p_gen = sub.add_parser("generate", parents=[parent], help="Interactive: stems → select → expand")
-    p_gen.add_argument("-n", "--num-stems", type=int, default=20, metavar="N", help="Number of stems to generate (default 20)")
+    p_gen.add_argument("-n", "--num-stems", "--count", type=int, default=20, metavar="N", help="Number of stems to generate (default 20)")
     p_gen.add_argument("-s", "--select", metavar="INDICES", help="Pre-select hooks e.g. '1,3,5' or '1-5' or 'all' (skips prompt)")
     p_gen.set_defaults(func=cmd_generate)
 
     # stems
     p_stems = sub.add_parser("stems", parents=[parent], help="Generate stem hooks only")
-    p_stems.add_argument("-n", "--num-stems", type=int, default=20, metavar="N")
+    p_stems.add_argument("-n", "--num-stems", "--count", type=int, default=20, metavar="N")
     p_stems.set_defaults(func=cmd_stems)
 
     # expand
