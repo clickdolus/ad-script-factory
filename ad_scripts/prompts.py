@@ -96,6 +96,10 @@ LATER PROGRESS BEAT:
 - If the input includes that figure, write the beat using EXACTLY that figure.
 - If the input does NOT include it, skip the beat entirely. Do not invent an outcome.
 - Never derive an annual figure from a monthly one (no $70/month -> $840/year).
+- This applies to ALL voices in the script — character dialogue, V.O., narrator.
+  A character cannot say "since I switched, it's been great" or imply a savings
+  outcome if no outcome figure was supplied. If a secondary character references
+  their own rate, keep it as the stem-supplied comparison figure only.
 """
 
 PRODUCT_TRUTH: dict[str, str] = {

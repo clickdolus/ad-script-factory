@@ -291,9 +291,14 @@ def run_quality_check(hook: str, body: str, cta: str) -> list[QualityFlag]:
             ))
             break  # one flag per criterion
 
-    # single_cta — flag if the CTA field contains more than two distinct action verbs
+    # single_cta — flag if the CTA field contains more than two distinct action verbs,
+    # excluding verbs inside negated phrases ("no agents call back" → "call" skipped)
+    _NEGATED_VERB_RE = re.compile(
+        r'\b(?:no|not|never|without|zero)\s+\S+\s+(\w+)', re.IGNORECASE
+    )
+    negated_verbs = {m.group(1).lower() for m in _NEGATED_VERB_RE.finditer(cta)}
     action_hits = _CTA_ACTION_RE.findall(cta)
-    unique_actions = {a.lower() for a in action_hits}
+    unique_actions = {a.lower() for a in action_hits} - negated_verbs
     if len(unique_actions) > 2:
         flags.append(QualityFlag(
             criterion="single_cta",
