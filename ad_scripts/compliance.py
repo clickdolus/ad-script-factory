@@ -158,6 +158,30 @@ BANNED_CTA_GLOBAL: list[str] = [
     "operators standing by 24/7",
 ]
 
+# Cashvertising drift — hype / direct-mail tone patterns that contradict Stefan voice
+CASHVERTISING_DRIFT_PHRASES: list[str] = [
+    "attention:",
+    "discover the secret",
+    "finally!",
+    "imagine waking up",
+    "don't miss out",
+    "act now",
+    "limited time",
+    "hurry!",
+    "insurance companies don't want you to know",
+    "once-in-a-lifetime",
+    "save big today",
+]
+
+
+def check_cashvertising_drift(script: str) -> tuple[bool, str]:
+    """Return (ok, reason). Flags hype/direct-mail tone patterns."""
+    hits = [p for p in CASHVERTISING_DRIFT_PHRASES if p in script.lower()]
+    if hits:
+        return False, f"Cashvertising drift detected: {hits}"
+    return True, "OK"
+
+
 # ── Soft quality gate ─────────────────────────────────────────────────────────
 
 # Full criterion list (seven checks). Automated: extreme_specificity,
@@ -385,6 +409,16 @@ def check_script(
                     field=field_name,
                     phrase=phrase,
                     reason="Claims content banned — tool shows price/coverage quotes only",
+                ))
+
+        # Cashvertising drift — hype / direct-mail tone (all products)
+        drift_ok, drift_reason = check_cashvertising_drift(text)
+        if not drift_ok:
+            for hit in [p for p in CASHVERTISING_DRIFT_PHRASES if p in lower]:
+                violations.append(ComplianceViolation(
+                    field=field_name,
+                    phrase=hit,
+                    reason=drift_reason,
                 ))
 
         # Outcome claims — only allowed when stem supplies the outcome figure
