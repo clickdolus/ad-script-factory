@@ -24,6 +24,15 @@ BANNED: dict[str, list[str]] = {
         "guaranteed coverage",
         "pre-existing conditions don't matter",
         "unlimited benefits",
+        # aca is lead-gen — self-serve language contradicts the product
+        "no agent",
+        "no calls",
+        "no one calls",
+        "nobody calls",
+        "just compare yourself",
+        "compare on your own",
+        "no sign-up",
+        "no signup",
     ],
     "medicare": [
         "DM me",
@@ -39,6 +48,15 @@ BANNED: dict[str, list[str]] = {
         "everyone gets",
         "no cost to you ever",
         "switch anytime",
+        # medicare is lead-gen — self-serve language contradicts the product
+        "no agent",
+        "no calls",
+        "no one calls",
+        "nobody calls",
+        "just compare yourself",
+        "compare on your own",
+        "no sign-up",
+        "no signup",
     ],
     "final_expense": [
         "no questions asked",
@@ -62,10 +80,20 @@ BANNED: dict[str, list[str]] = {
         "we beat any price",
         "price match guarantee",
         "zero down guaranteed",
+        # auto is self-serve — any agent-contact language contradicts the product
         "agent calls back",
         "agent calls",
         "agent will call",
         "agent will contact",
+        "licensed agent",
+        "get matched with an agent",
+        "matched with an agent",
+        "connected me with an agent",
+        "connected to an agent",
+        "get connected to an agent",
+        "connected with a licensed",
+        "speak with an agent",
+        "talk to an agent",
     ],
 }
 
