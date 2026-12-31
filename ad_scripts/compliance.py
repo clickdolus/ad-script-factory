@@ -70,8 +70,6 @@ BANNED_ACA_EXTRA: list[str] = [
 
 # Phrases that imply we are an insurer, not a comparison tool — all products
 BANNED_INSURER_IMPERSONATION: list[str] = [
-    "agent calls back",
-    "agent calls",
     "we'll walk you through",
     "claims approved",
     "submit a claim",

@@ -2,24 +2,24 @@
 
 PRODUCT_TRUTH: dict[str, str] = {
     "auto": (
-        "Free comparison tool. Shows quotes from multiple auto insurers side by side. "
-        "No agents call back. No claim processing. No direct sign-up. No bundling pitch. "
-        "The only CTA is to see your quotes."
+        "Free quote comparison. The viewer fills out basic info and gets connected to a licensed "
+        "insurance agent who provides quotes from multiple insurers. The viewer does not sign up "
+        "directly. No enrollment on the page. CTA is to see your quotes / get matched with an agent."
     ),
     "medicare": (
-        "Free comparison tool. Shows quotes from multiple Medicare plans side by side. "
-        "No agents call back. No enrollment. No direct sign-up. "
-        "The only CTA is to see your quotes."
+        "Free plan comparison. The viewer fills out basic info and gets connected to a licensed "
+        "Medicare agent who provides plan options. No direct enrollment on the page. "
+        "CTA is to see your plan options / get matched with an agent."
     ),
     "final_expense": (
-        "Free comparison tool. Shows quotes from multiple final expense insurers side by side. "
-        "No agents call back. No claim examples. No direct sign-up. "
-        "The only CTA is to see your quotes."
+        "Free quote comparison. The viewer fills out basic info and gets connected to a licensed "
+        "final expense agent who provides quotes. No direct sign-up on the page. "
+        "CTA is to see your quotes / get matched with an agent."
     ),
     "aca": (
-        "Free comparison tool. Shows quotes from multiple ACA plans side by side. "
-        "No agents call back. No enrollment. No direct sign-up. "
-        "The only CTA is to see your quotes."
+        "Free plan comparison. The viewer fills out basic info and gets connected to a licensed "
+        "ACA agent who provides plan options. No direct enrollment on the page. "
+        "CTA is to see your plan options / get matched with an agent."
     ),
 }
 
@@ -28,7 +28,7 @@ CLAIMS CONSTRAINT: Do not mention claims, claim speed, claim processing, claim a
 
 FABRICATED NUMBER CONSTRAINT: Do not invent any dollar figure, percentage, or time duration that was not provided in the input variables. Do not derive annual figures from monthly inputs (e.g., do not turn "$80/month" into "almost $1,000/year").
 
-PRODUCT TRUTH: This is a free comparison tool. It shows quotes side by side. No agents call back. No one signs the viewer up. No enrollment. The only CTA is to see your quotes.
+PRODUCT TRUTH: This is a free quote comparison tool. The viewer fills out basic info and gets connected to a licensed agent. No direct sign-up or enrollment on the page. The CTA is to see your quotes or get matched with an agent.
 
 NARRATIVE VOICE:
 - yapper: first-person only; never open with "A 29-year-old..." or "Meet Maya..."
