@@ -80,6 +80,15 @@ SELF-CHECK BEFORE OUTPUT:
 4. Would the speaker actually say this out loud in a kitchen, car, or parking lot? If not, rewrite.
 """
 
+VISUAL_NOTES_RULE = """
+VISUAL NOTES RULES:
+- Match the emotional tone of the script: a quiet, grounded body gets quiet, grounded visuals — not a high-energy cut-fest.
+- Follow the format's visual style (yapper = handheld talking-head, fast cuts; yapper_ten_beat = slower conversational pace, voice-memo rhythm; podcast = static or mild B-roll; drama = cinematic; reaction = split-screen/overlay).
+- TEXT OVERLAYS follow the same no-hype rule as spoken copy. Banned on screen: "ACT NOW!", "SAVE BIG TODAY!!", "LIMITED TIME!", "DON'T MISS OUT!", exclamation-heavy stacked bullets. Allowed: factual callouts ("free", "no sign-up", "no calls") and concrete details ("page four", a dollar figure from the stem).
+- One overlay per key point. No stacked benefit bullets on screen.
+- No insurer logos, no claim imagery, no sign-up screens.
+"""
+
 LATER_PROGRESS_RULE = """
 LATER PROGRESS BEAT:
 - Include this beat ONLY if the input variables include a post-switch outcome figure
@@ -273,12 +282,13 @@ Expand the following stem hook into a complete Yapper ten-beat ad script about {
 
 {compliance}
 
+{VISUAL_NOTES_RULE}
 Write the full script and return ONLY valid JSON with exactly these fields:
 {{
   "hook": "Beat 1 — first-person hook, pattern interrupt, 1-2 sentences",
   "body": "Beats 2-8 as a single flowing monologue. 200-350 words. Each beat flows naturally into the next — no headers or beat labels in the output.",
   "cta": "Beat 9 — single CTA line: see quotes from multiple insurers side by side, free, no sign-up",
-  "visual_notes": "Brief director/editor notes: shot type, text overlays, pacing, music mood"
+  "visual_notes": "Director/editor notes: shot type, pacing, music mood, and text overlay callouts (follow VISUAL NOTES RULES above)"
 }}
 
 Return ONLY the JSON object. No markdown fences, no extra text.
@@ -300,12 +310,13 @@ Ad format: {format_desc}
 
 {compliance}
 
+{VISUAL_NOTES_RULE}
 Write the full script and return ONLY valid JSON with exactly these fields:
 {{
   "hook": "The opening 1-3 sentences — the stem hook expanded into a punchy on-screen opener",
   "body": "The main script body — dialogue, narration, or scene description appropriate for the format. 150-250 words.",
   "cta": "The call-to-action line(s) — specific, actionable, compliant",
-  "visual_notes": "Brief director/editor notes: shot types, text overlays, pacing, music mood, any key visuals"
+  "visual_notes": "Director/editor notes: shot types, pacing, music mood, and text overlay callouts (follow VISUAL NOTES RULES above)"
 }}
 
 Return ONLY the JSON object. No markdown fences, no extra text.
