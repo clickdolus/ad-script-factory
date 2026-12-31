@@ -32,6 +32,20 @@ HARD RULES:
 - Read every line aloud in your head before output — if it sounds like a brochure, rewrite it
 """
 
+PSYCHOLOGY_LEVER = """
+Before writing, identify the primary Life-Force 8 driver for this script:
+- survival / health / freedom from pain / comfort / care for loved ones /
+  social approval / superiority / freedom from fear
+Name it in the outline. Every beat should pull toward that driver.
+Use the Means-End Chain: surface feature (comparison tool) must connect to
+an end value (not feeling like a sucker / protecting your family / sleeping
+at night). Never leave the feature dangling without its end value.
+Use extreme specificity: concrete numbers ("$70/month"), concrete situations
+("page four of the renewal letter"), concrete emotions ("jaw tight").
+Battle human inertia: name the reason the viewer hasn't looked yet ("I've
+been with the same company for years") and offer a small first step.
+"""
+
 LATER_PROGRESS_RULE = """
 LATER PROGRESS BEAT:
 - Include this beat ONLY if the input variables include a post-switch outcome figure
@@ -160,6 +174,7 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
+{PSYCHOLOGY_LEVER}
 Generate exactly {n} unique "stem hooks" for a {resolved} ad about {product_ctx}
 
 Ad format: {format_desc}
@@ -189,6 +204,7 @@ def full_script_prompt(product: str, format_: str, stem: str) -> str:
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
+{PSYCHOLOGY_LEVER}
 {YAPPER_TEN_BEAT_PROMPT}
 {LATER_PROGRESS_RULE}
 Expand the following stem hook into a complete Yapper ten-beat ad script about {product_ctx}
@@ -214,6 +230,7 @@ Return ONLY the JSON object. No markdown fences, no extra text.
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
+{PSYCHOLOGY_LEVER}
 Expand the following stem hook into a complete {resolved} ad script about {product_ctx}
 
 Ad format: {format_desc}
