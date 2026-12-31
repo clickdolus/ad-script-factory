@@ -140,9 +140,8 @@ BANNED_CLAIMS: list[str] = [
     "claim experience",
 ]
 
-# Invented outcome claims — beat 8 (later progress) must be skipped unless
-# the stem supplies the outcome; these phrases signal a fabricated result.
-OUTCOME_BANNED: list[str] = [
+# Outcome-claim phrases — allowed only when the stem supplies the outcome figure.
+OUTCOME_PHRASES: list[str] = [
     "and now i'm saving",
     "now i save",
     "ended up saving",
@@ -185,6 +184,16 @@ def extract_numbers(text: str) -> set[str]:
     return dollars | percents
 
 
+def check_outcome(script: str, has_outcome_variable: bool) -> tuple[bool, str]:
+    """Return (ok, reason). Flags outcome-claim phrases when no outcome variable was supplied."""
+    if has_outcome_variable:
+        return True, "OK — outcome variable supplied"
+    for phrase in OUTCOME_PHRASES:
+        if phrase.lower() in script.lower():
+            return False, f"Outcome claim without supplied figure: {phrase}"
+    return True, "OK"
+
+
 class ComplianceViolation(NamedTuple):
     field: str
     phrase: str
@@ -198,6 +207,7 @@ def check_script(
     cta: str,
     visual_notes: str = "",
     stem: str = "",
+    has_outcome_variable: bool = False,
 ) -> list[ComplianceViolation]:
     """Return a list of compliance violations found in the script fields.
 
@@ -284,15 +294,15 @@ def check_script(
                     reason="Claims content banned — tool shows price/coverage quotes only",
                 ))
 
-        # Invented outcome claims (all products, all formats)
-        for phrase in OUTCOME_BANNED:
-            pl = phrase.lower()
-            if pl in lower and not _is_negated(lower, pl):
-                violations.append(ComplianceViolation(
-                    field=field_name,
-                    phrase=phrase,
-                    reason="Invented outcome claim — script must not assert savings/switch results unless stem provides them",
-                ))
+        # Outcome claims — only allowed when stem supplies the outcome figure
+        ok, reason = check_outcome(text, has_outcome_variable)
+        if not ok:
+            phrase = next(p for p in OUTCOME_PHRASES if p.lower() in lower)
+            violations.append(ComplianceViolation(
+                field=field_name,
+                phrase=phrase,
+                reason=reason,
+            ))
 
         # Global high-pressure CTA phrases
         for phrase in BANNED_CTA_GLOBAL:
@@ -328,5 +338,6 @@ def is_compliant(
     cta: str,
     visual_notes: str = "",
     stem: str = "",
+    has_outcome_variable: bool = False,
 ) -> bool:
-    return len(check_script(product, hook, body, cta, visual_notes, stem=stem)) == 0
+    return len(check_script(product, hook, body, cta, visual_notes, stem=stem, has_outcome_variable=has_outcome_variable)) == 0
