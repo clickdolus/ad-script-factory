@@ -9,6 +9,7 @@ description = "AI-powered ad script generator for insurance verticals"
 requires-python = ">=3.11"
 dependencies = [
     "openai>=1.30",
+    "python-dotenv>=1.0",
 ]
 
 [project.scripts]

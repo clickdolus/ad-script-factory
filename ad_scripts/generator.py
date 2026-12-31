@@ -1,22 +1,20 @@
 """DeepSeek API client for generating stem hooks and full ad scripts."""
 
 import json
-import os
 import re
 from openai import OpenAI
 
+from .config import DEEPSEEK_API_KEY
 from .models import AdScript, StemHook
 from .prompts import full_script_prompt, stem_hooks_prompt
 
 
 def _get_client() -> OpenAI:
-    api_key = os.environ.get("DEEPSEEK_API_KEY")
-    if not api_key:
+    if not DEEPSEEK_API_KEY:
         raise EnvironmentError(
-            "DEEPSEEK_API_KEY environment variable is not set. "
-            "Export it before running: export DEEPSEEK_API_KEY=your_key"
+            "DEEPSEEK_API_KEY is not set. Add it to your .env file or export it."
         )
-    return OpenAI(api_key=api_key, base_url="https://api.deepseek.com")
+    return OpenAI(api_key=DEEPSEEK_API_KEY, base_url="https://api.deepseek.com")
 
 
 def _chat(client: OpenAI, prompt: str, temperature: float = 1.0) -> str:
