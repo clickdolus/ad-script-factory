@@ -133,6 +133,8 @@ Each stem hook is 1-2 sentences that establish:
 
 {compliance}
 
+CLAIMS CONSTRAINT: Do NOT write stems whose situation is about a claim, claim delay, claim denial, or claim experience. Pain points must be about rate hikes, confusing policies, or high premiums — not claims.
+
 Output ONLY a numbered list 1-{n}. No headers, no explanations, no extra text.
 Each item on its own line. Example format:
 1. A 52-year-old truck driver just got his renewal and his premium jumped $180/month — he's sitting in his cab staring at the letter, feeling sick.
@@ -169,6 +171,7 @@ CRITICAL CONSTRAINTS (violations will be rejected):
 - Do NOT pitch bundling as a product feature — we compare, we do not sell bundles.
 - Do NOT show or imply sign-up, enrollment, or account creation within the ad.
 - The CTA must drive the viewer to see/compare quotes only.
+- CLAIMS CONSTRAINT: Do NOT mention claims, claim speed, claim processing, claim approval, or claim service quality. The comparison tool shows price and coverage quotes only. If the script needs to address "is cheap actually good?", address it through price and coverage comparison only — never through claims-related proof.
 
 Write the full script and return ONLY valid JSON with exactly these fields:
 {{

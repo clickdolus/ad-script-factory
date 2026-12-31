@@ -80,6 +80,25 @@ BANNED_INSURER_IMPERSONATION: list[str] = [
     "welcome.",
 ]
 
+# Claims constraint — the tool shows price/coverage only, not claims data
+BANNED_CLAIMS: list[str] = [
+    "claim speed",
+    "fast claims",
+    "slow claim",
+    "claim process",
+    "claim approval",
+    "claim denial",
+    "claim service",
+    "file a claim",
+    "filing a claim",
+    "claim adjuster",
+    "claim took",
+    "claim will take",
+    "waiting on a claim",
+    "claim dragging",
+    "claim experience",
+]
+
 # Banned CTA phrases (apply to all products)
 BANNED_CTA_GLOBAL: list[str] = [
     "act now or lose coverage",
@@ -177,6 +196,16 @@ def check_script(
                     field=field_name,
                     phrase=phrase,
                     reason="Implies we are an insurer, not a comparison tool",
+                ))
+
+        # Claims constraint — tool shows price/coverage only
+        for phrase in BANNED_CLAIMS:
+            pl = phrase.lower()
+            if pl in lower and not _is_negated(lower, pl):
+                violations.append(ComplianceViolation(
+                    field=field_name,
+                    phrase=phrase,
+                    reason="Claims content banned — tool shows price/coverage quotes only",
                 ))
 
         # Global high-pressure CTA phrases
