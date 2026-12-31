@@ -23,11 +23,17 @@ def _print_stems(stems):
     print(f"  {'#':>2}  Hook")
     print(_hr())
     for s in stems:
-        # Wrap long lines for readability
         text = s.text
         if len(text) > 90:
             text = text[:87] + "..."
         print(f"  {s.index:>2}. {text}")
+        if s.life_force_driver:
+            print(f"       LF8: {s.life_force_driver}", end="")
+            if s.means_end_bridge:
+                print(f"  |  {s.means_end_bridge}", end="")
+            print()
+        if s.inertia:
+            print(f"       Inertia: {s.inertia}")
     print(_hr())
 
 
@@ -98,7 +104,12 @@ def cmd_generate(args):
         stem = stem_map[idx]
         print(f"\nExpanding hook #{idx} ...", end=" ", flush=True)
         try:
-            script = expand_stem(product, format_, stem.text)
+            script = expand_stem(
+                product, format_, stem.text,
+                life_force_driver=stem.life_force_driver,
+                means_end_bridge=stem.means_end_bridge,
+                inertia=stem.inertia,
+            )
         except Exception as e:
             print(f"FAILED — {e}", file=sys.stderr)
             continue
@@ -125,7 +136,7 @@ def cmd_stems(args):
     stems = generate_stems(args.product, args.format, args.num_stems)
     _print_stems(stems)
     if args.output:
-        data = [{"index": s.index, "text": s.text} for s in stems]
+        data = [s.to_dict() for s in stems]
         with open(args.output, "w") as f:
             json.dump(data, f, indent=2)
         print(f"Saved to {args.output}")
@@ -133,19 +144,26 @@ def cmd_stems(args):
 
 def cmd_expand(args):
     """Expand a single stem hook from stdin, --stem text, or --stem-index."""
+    psych: dict = {}
     if args.stem_index is not None:
         if args.stems_file:
             with open(args.stems_file) as f:
                 data = json.load(f)
-            stem_map = {s["index"]: s["text"] for s in data}
+            stem_obj_map = {s["index"]: s for s in data}
         else:
             print(f"Generating stems to find index #{args.stem_index} ...")
             stems = generate_stems(args.product, args.format)
-            stem_map = {s.index: s.text for s in stems}
-        if args.stem_index not in stem_map:
-            print(f"Error: index {args.stem_index} not found (available: {sorted(stem_map)}).", file=sys.stderr)
+            stem_obj_map = {s.index: s.to_dict() for s in stems}
+        if args.stem_index not in stem_obj_map:
+            print(f"Error: index {args.stem_index} not found (available: {sorted(stem_obj_map)}).", file=sys.stderr)
             sys.exit(1)
-        stem_text = stem_map[args.stem_index]
+        raw_stem = stem_obj_map[args.stem_index]
+        stem_text = raw_stem.get("text", raw_stem.get("stem", ""))
+        psych = {
+            "life_force_driver": raw_stem.get("life_force_driver", ""),
+            "means_end_bridge": raw_stem.get("means_end_bridge", ""),
+            "inertia": raw_stem.get("inertia", ""),
+        }
         print(f"Stem: {stem_text}\n")
     elif args.stem:
         stem_text = args.stem
@@ -157,7 +175,7 @@ def cmd_expand(args):
         print("No stem text provided.", file=sys.stderr)
         sys.exit(1)
 
-    script = expand_stem(args.product, args.format, stem_text)
+    script = expand_stem(args.product, args.format, stem_text, **psych)
     compliant = _run_compliance(args.product, script)
     entry = script.to_dict()
     entry["compliant"] = compliant

@@ -186,18 +186,41 @@ Each stem hook is 1-2 sentences that establish:
 
 {compliance}
 
-Output ONLY a numbered list 1-{n}. No headers, no explanations, no extra text.
-Each item on its own line. Example format:
-1. A 52-year-old truck driver just got his renewal and his premium jumped $180/month — he's sitting in his cab staring at the letter, feeling sick.
-2. ...
+Return ONLY a valid JSON array — no markdown fences, no extra text.
+Each element has exactly these fields:
+{{
+  "index": <1-{n}>,
+  "stem": "<1-2 sentence stem hook>",
+  "life_force_driver": "<single LF8 label, e.g. freedom from fear>",
+  "means_end_bridge": "<feature> -> <end value>",
+  "inertia": "<one sentence naming why the viewer hasn\\'t acted yet>"
+}}
 """
 
 
-def full_script_prompt(product: str, format_: str, stem: str) -> str:
+def full_script_prompt(
+    product: str,
+    format_: str,
+    stem: str,
+    life_force_driver: str = "",
+    means_end_bridge: str = "",
+    inertia: str = "",
+) -> str:
     resolved = FORMAT_ALIASES.get(format_, format_)
     product_ctx = PRODUCT_CONTEXT[product]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
+
+    psych_context = ""
+    if life_force_driver or means_end_bridge or inertia:
+        parts = []
+        if life_force_driver:
+            parts.append(f"Life-Force driver: {life_force_driver}")
+        if means_end_bridge:
+            parts.append(f"Means-end bridge: {means_end_bridge}")
+        if inertia:
+            parts.append(f"Inertia to name: {inertia}")
+        psych_context = "PSYCHOLOGY CONTEXT (from outline stage — use these in every beat):\n" + "\n".join(parts) + "\n"
 
     if resolved == "yapper_ten_beat":
         return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
@@ -209,7 +232,7 @@ PRODUCT TRUTH: {truth}
 {LATER_PROGRESS_RULE}
 Expand the following stem hook into a complete Yapper ten-beat ad script about {product_ctx}
 
-STEM HOOK:
+{psych_context}STEM HOOK:
 {stem}
 
 {compliance}
@@ -235,7 +258,7 @@ Expand the following stem hook into a complete {resolved} ad script about {produ
 
 Ad format: {format_desc}
 
-STEM HOOK:
+{psych_context}STEM HOOK:
 {stem}
 
 {compliance}
