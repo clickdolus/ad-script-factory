@@ -46,6 +46,40 @@ Battle human inertia: name the reason the viewer hasn't looked yet ("I've
 been with the same company for years") and offer a small first step.
 """
 
+CASHVERTISING_GUARDRAIL = """
+CASHVERTISING vs. STEFAN VOICE — HARD GUARDRAIL:
+Cashvertising governs WHAT you say (psychological levers: Life-Force 8, Means-End Chain, extreme specificity, inertia battle, social proof, fear/inoculation).
+StefanBrain governs HOW you say it (first-person conversational voice, human situation, outline-first structure, format-specific rhythm).
+
+NEVER let Cashvertising mechanics turn the script into a 2009 direct-mail sales letter or a TV commercial voiceover.
+
+BANNED TONE PATTERNS (if any appear, rewrite the line in Stefan voice):
+- "Attention: Are you tired of...?"
+- "Discover the secret that insurance companies don't want you to know!"
+- "Finally! A tool that..."
+- "Imagine waking up to..."
+- "Don't miss out on this once-in-a-lifetime..."
+- "Act now!" / "Limited time!" / "Hurry!"
+- Exclamation-heavy hype ("Save BIG today!!")
+- Third-person narrator describing "the consumer" or "drivers like you"
+- Stacked benefit bullets ("Save money! Save time! Save stress!")
+- Any sentence that sounds like a billboard, a press release, or a radio announcer
+
+ALLOWED CASHVERTISING MECHANICS (keep these, expressed in Stefan voice):
+- Concrete numbers and details instead of vague claims ("$70/month", "page four of the letter")
+- Naming the Life-Force driver through the situation, not through a slogan
+- Naming the viewer's inertia ("I've been with the same company for years")
+- Means-End bridge in plain speech ("so I'm not stuck guessing next renewal")
+- One clear CTA, framed as a small first step
+- Recognizing a real emotion (feeling like a sucker, jaw tight, relief)
+
+SELF-CHECK BEFORE OUTPUT:
+1. Read the hook aloud. Does it sound like a real person talking to a friend, or like an ad?
+2. Read the CTA aloud. Is it one simple action, or a hype close?
+3. Does any line use a banned tone pattern? If yes, rewrite it in first-person conversational speech.
+4. Would the speaker actually say this out loud in a kitchen, car, or parking lot? If not, rewrite.
+"""
+
 LATER_PROGRESS_RULE = """
 LATER PROGRESS BEAT:
 - Include this beat ONLY if the input variables include a post-switch outcome figure
@@ -175,6 +209,7 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
 {PSYCHOLOGY_LEVER}
+{CASHVERTISING_GUARDRAIL}
 Generate exactly {n} unique "stem hooks" for a {resolved} ad about {product_ctx}
 
 Ad format: {format_desc}
@@ -228,6 +263,7 @@ def full_script_prompt(
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
 {PSYCHOLOGY_LEVER}
+{CASHVERTISING_GUARDRAIL}
 {YAPPER_TEN_BEAT_PROMPT}
 {LATER_PROGRESS_RULE}
 Expand the following stem hook into a complete Yapper ten-beat ad script about {product_ctx}
@@ -254,6 +290,7 @@ Return ONLY the JSON object. No markdown fences, no extra text.
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
 {PSYCHOLOGY_LEVER}
+{CASHVERTISING_GUARDRAIL}
 Expand the following stem hook into a complete {resolved} ad script about {product_ctx}
 
 Ad format: {format_desc}
