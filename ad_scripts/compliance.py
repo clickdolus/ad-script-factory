@@ -158,6 +158,49 @@ BANNED_CTA_GLOBAL: list[str] = [
     "operators standing by 24/7",
 ]
 
+# ── Soft quality gate ─────────────────────────────────────────────────────────
+
+# Full criterion list (seven checks). Automated: extreme_specificity,
+# no_generic_claims, single_cta. The rest require human review.
+KILLER_AD_CHECK: list[str] = [
+    "biggest_benefit_in_hook",   # Is the hook's benefit clear in line 1?
+    "extreme_specificity",       # At least one concrete number or detail?
+    "means_end_bridge",          # Does the feature connect to an end value?
+    "single_cta",                # Exactly one action, not two?
+    "mental_movie",              # Can the viewer picture the scene?
+    "inertia_named",             # Does it name why they haven't acted?
+    "no_generic_claims",         # No "SO many drivers" / "tons of people"?
+]
+
+# Criteria run automatically in run_quality_check()
+KILLER_AD_AUTOMATED: frozenset[str] = frozenset({
+    "extreme_specificity",
+    "no_generic_claims",
+    "single_cta",
+})
+
+# Phrases flagged by no_generic_claims
+GENERIC_CLAIM_PHRASES: list[str] = [
+    "so many drivers",
+    "tons of people",
+    "countless drivers",
+    "so many people",
+    "millions of people",
+    "everyone is",
+    "people everywhere",
+    "drivers everywhere",
+    "a lot of people",
+    "many people",
+    "most people",
+    "most drivers",
+]
+
+# Action verbs used to detect multiple CTAs in a single CTA field
+_CTA_ACTION_RE = re.compile(
+    r'\b(tap|click|go|see|check|visit|call|get|compare|find|start|look)\b',
+    re.IGNORECASE,
+)
+
 _LEADGEN_PRODUCTS = {"medicare", "aca", "final_expense"}
 
 # Regex for dollar amounts and percentages
@@ -182,6 +225,56 @@ def extract_numbers(text: str) -> set[str]:
     dollars = {m.group().replace(',', '') for m in _DOLLAR_RE.finditer(text)}
     percents = {m.group() for m in _PERCENT_RE.finditer(text)}
     return dollars | percents
+
+
+class QualityFlag(NamedTuple):
+    criterion: str
+    note: str
+    automated: bool = True
+
+
+def run_quality_check(hook: str, body: str, cta: str) -> list[QualityFlag]:
+    """Run the automatable subset of KILLER_AD_CHECK. Returns flags for failing criteria.
+
+    Checks run: extreme_specificity, no_generic_claims, single_cta.
+    Remaining criteria (biggest_benefit_in_hook, means_end_bridge,
+    mental_movie, inertia_named) require human review.
+    """
+    flags: list[QualityFlag] = []
+    combined = hook + " " + body
+
+    # extreme_specificity — needs at least one dollar/percent figure or
+    # a concrete specificity marker (page N, N minutes, N years, etc.)
+    has_number = bool(extract_numbers(combined))
+    has_concrete = bool(re.search(
+        r'\b(page \w+|\d+ minutes?|\d+ hours?|\d+ years?|\d+ months?|\d+ days?)\b',
+        combined, re.IGNORECASE,
+    ))
+    if not has_number and not has_concrete:
+        flags.append(QualityFlag(
+            criterion="extreme_specificity",
+            note="No concrete number, dollar figure, or specific detail found in hook or body",
+        ))
+
+    # no_generic_claims — scan hook + body for vague social-proof phrases
+    for phrase in GENERIC_CLAIM_PHRASES:
+        if phrase.lower() in combined.lower():
+            flags.append(QualityFlag(
+                criterion="no_generic_claims",
+                note=f"Generic claim phrase: {phrase!r}",
+            ))
+            break  # one flag per criterion
+
+    # single_cta — flag if the CTA field contains more than two distinct action verbs
+    action_hits = _CTA_ACTION_RE.findall(cta)
+    unique_actions = {a.lower() for a in action_hits}
+    if len(unique_actions) > 2:
+        flags.append(QualityFlag(
+            criterion="single_cta",
+            note=f"CTA may contain multiple actions: {sorted(unique_actions)}",
+        ))
+
+    return flags
 
 
 def check_outcome(script: str, has_outcome_variable: bool) -> tuple[bool, str]:
