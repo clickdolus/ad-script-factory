@@ -12,9 +12,9 @@ PRODUCT_TRUTH: dict[str, str] = {
         "CTA is to get matched with a licensed agent."
     ),
     "final_expense": (
-        "Free comparison tool. Shows quotes from multiple final expense insurers side by side. "
-        "NO agents call back. NO sign-up. "
-        "CTA is to see your quotes."
+        "Free quote comparison. The viewer fills out basic info and gets connected to a licensed "
+        "final expense agent who provides quotes. No direct sign-up on the page. "
+        "CTA is to get matched with a licensed agent."
     ),
     "aca": (
         "Free plan comparison. The viewer fills out basic info and gets connected to a licensed "

@@ -10,6 +10,44 @@ _NEGATION_RE = re.compile(
     re.IGNORECASE,
 )
 
+# --- Product-specific: auto is self-serve — agent language contradicts the model ---
+AUTO_BANNED: list[str] = [
+    "licensed agent",
+    "get matched with an agent",
+    "agent will call",
+    "connected me with an agent",
+    "agent calls back",
+    "agent calls",
+    "we'll walk you through",
+    "agent who'll show you",
+    # additional variants
+    "matched with an agent",
+    "connected to an agent",
+    "get connected to an agent",
+    "connected with a licensed",
+    "speak with an agent",
+    "talk to an agent",
+    "agent will contact",
+]
+
+# --- Product-specific: medicare/aca/final_expense are lead-gen —
+#     self-serve language contradicts the model ---
+LEADGEN_BANNED: list[str] = [
+    "no agent",
+    "no calls",
+    "no agent will contact you",
+    "just compare yourself",
+    "no one calls me back",
+    "nobody calls me",
+    "no agent blowing up my phone",
+    # additional variants
+    "no one calls",
+    "nobody calls",
+    "compare on your own",
+    "no sign-up",
+    "no signup",
+]
+
 BANNED: dict[str, list[str]] = {
     "aca": [
         "guaranteed $0 premium",
@@ -24,15 +62,6 @@ BANNED: dict[str, list[str]] = {
         "guaranteed coverage",
         "pre-existing conditions don't matter",
         "unlimited benefits",
-        # aca is lead-gen — self-serve language contradicts the product
-        "no agent",
-        "no calls",
-        "no one calls",
-        "nobody calls",
-        "just compare yourself",
-        "compare on your own",
-        "no sign-up",
-        "no signup",
     ],
     "medicare": [
         "DM me",
@@ -48,15 +77,6 @@ BANNED: dict[str, list[str]] = {
         "everyone gets",
         "no cost to you ever",
         "switch anytime",
-        # medicare is lead-gen — self-serve language contradicts the product
-        "no agent",
-        "no calls",
-        "no one calls",
-        "nobody calls",
-        "just compare yourself",
-        "compare on your own",
-        "no sign-up",
-        "no signup",
     ],
     "final_expense": [
         "no questions asked",
@@ -67,10 +87,6 @@ BANNED: dict[str, list[str]] = {
         "pay out immediately",
         "instant payout",
         "tax-free guaranteed",
-        "agent calls back",
-        "agent calls",
-        "agent will call",
-        "agent will contact",
     ],
     "auto": [
         "lowest rates guaranteed",
@@ -80,20 +96,6 @@ BANNED: dict[str, list[str]] = {
         "we beat any price",
         "price match guarantee",
         "zero down guaranteed",
-        # auto is self-serve — any agent-contact language contradicts the product
-        "agent calls back",
-        "agent calls",
-        "agent will call",
-        "agent will contact",
-        "licensed agent",
-        "get matched with an agent",
-        "matched with an agent",
-        "connected me with an agent",
-        "connected to an agent",
-        "get connected to an agent",
-        "connected with a licensed",
-        "speak with an agent",
-        "talk to an agent",
     ],
 }
 
@@ -106,7 +108,6 @@ BANNED_ACA_EXTRA: list[str] = [
 
 # Phrases that imply we are an insurer, not a comparison tool — all products
 BANNED_INSURER_IMPERSONATION: list[str] = [
-    "we'll walk you through",
     "claims approved",
     "submit a claim",
     "bundle auto and home",
@@ -146,6 +147,8 @@ BANNED_CTA_GLOBAL: list[str] = [
     "call before midnight",
     "operators standing by 24/7",
 ]
+
+_LEADGEN_PRODUCTS = {"medicare", "aca", "final_expense"}
 
 # Regex for dollar amounts and percentages
 _DOLLAR_RE = re.compile(r'\$[\d,]+(?:\.\d+)?')
@@ -217,6 +220,28 @@ def check_script(
                     reason=f"Banned phrase for {product.upper()} ads",
                 ))
 
+        # auto: self-serve model — agent-contact language banned
+        if product == "auto":
+            for phrase in AUTO_BANNED:
+                pl = phrase.lower()
+                if pl in lower and not _is_negated(lower, pl):
+                    violations.append(ComplianceViolation(
+                        field=field_name,
+                        phrase=phrase,
+                        reason="AUTO is self-serve — agent-contact language contradicts the product",
+                    ))
+
+        # medicare/aca/final_expense: lead-gen model — self-serve language banned
+        if product in _LEADGEN_PRODUCTS:
+            for phrase in LEADGEN_BANNED:
+                pl = phrase.lower()
+                if pl in lower and not _is_negated(lower, pl):
+                    violations.append(ComplianceViolation(
+                        field=field_name,
+                        phrase=phrase,
+                        reason=f"{product.upper()} is lead-gen — self-serve language contradicts the product",
+                    ))
+
         # ACA extra direct-solicitation phrases
         if product == "aca":
             for phrase in BANNED_ACA_EXTRA:
@@ -264,7 +289,6 @@ def check_script(
         script_numbers = extract_numbers(all_script_text)
         invented = script_numbers - allowed_numbers
         for num in sorted(invented):
-            # Find which field(s) contain the invented number
             for field_name, text in fields.items():
                 if num in extract_numbers(text):
                     violations.append(ComplianceViolation(
