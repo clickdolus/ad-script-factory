@@ -1,5 +1,37 @@
 """Prompt templates for stem hook generation and full script expansion."""
 
+# Aliases accepted by the CLI and prompt functions.
+# Maps any user-facing name → canonical internal name.
+FORMAT_ALIASES: dict[str, str] = {
+    "yapper": "yapper",
+    "yapper10": "yapper_ten_beat",
+    "yapper_ten_beat": "yapper_ten_beat",
+    "podcast": "podcast",
+    "drama": "drama",
+    "reaction": "reaction",
+}
+
+YAPPER_TEN_BEAT_PROMPT = """
+You are writing a Yapper ten-beat ad script. A Yapper is a first-person, conversational monologue
+where one person talks to camera like they're sending a voice memo to a friend.
+
+STRUCTURE (use only the beats the story supports — never invent facts to fill a beat):
+1. HOOK — first-person, pattern interrupt, names the situation in 1-2 sentences
+2. INCIDENT — the specific thing that happened (a renewal letter, a quote, a conversation)
+3. TURNING POINT — the moment it clicked ("so I stopped guessing and started looking")
+4. EXPLANATION — what you discovered (what the comparison showed, what you didn't know before)
+5. PRODUCT DISCOVERY — how you found the comparison tool (natural, not a pitch)
+6. RESEARCH — what you compared (price, coverage, multiple insurers side by side)
+7. DECISION — what you chose and why ("I compared and made the call myself")
+8. LATER PROGRESS — only if supported by input variables; otherwise skip this beat entirely
+9. CTA — single action: "see your quotes side by side — free, no calls, no sign-up"
+
+HARD RULES:
+- First-person "I" throughout. Never open with "A 29-year-old..." or "Meet Maya..."
+- Conversational rhythm: short sentences, natural pauses, "look," "here's the thing," "so I..."
+- Read every line aloud in your head before output — if it sounds like a brochure, rewrite it
+"""
+
 PRODUCT_TRUTH: dict[str, str] = {
     "auto": (
         "Free comparison tool. Shows quotes from multiple insurers side by side. "
@@ -41,6 +73,11 @@ FORMAT_DESCRIPTIONS: dict[str, str] = {
     "yapper": (
         "fast-paced talking-head TikTok/Reels style. High energy, direct camera address, "
         "rapid delivery, trending slang acceptable. Visual cuts every 2-3 seconds."
+    ),
+    "yapper_ten_beat": (
+        "first-person monologue, talking-to-camera style (Yapper format). "
+        "Ten narrative beats, 45-90 seconds. Conversational voice-memo rhythm — "
+        "short sentences, natural pauses, no brochure language."
     ),
     "podcast": (
         "conversational podcast-clip style. Two people (host + guest or host monologue) "
@@ -104,8 +141,9 @@ COMPLIANCE_REMINDERS: dict[str, str] = {
 
 
 def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
+    resolved = FORMAT_ALIASES.get(format_, format_)
     product_ctx = PRODUCT_CONTEXT[product]
-    format_desc = FORMAT_DESCRIPTIONS[format_]
+    format_desc = FORMAT_DESCRIPTIONS[resolved]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
 
@@ -113,7 +151,7 @@ def stem_hooks_prompt(product: str, format_: str, n: int = 20) -> str:
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
-Generate exactly {n} unique "stem hooks" for a {format_} ad about {product_ctx}
+Generate exactly {n} unique "stem hooks" for a {resolved} ad about {product_ctx}
 
 Ad format: {format_desc}
 
@@ -132,16 +170,41 @@ Each item on its own line. Example format:
 
 
 def full_script_prompt(product: str, format_: str, stem: str) -> str:
+    resolved = FORMAT_ALIASES.get(format_, format_)
     product_ctx = PRODUCT_CONTEXT[product]
-    format_desc = FORMAT_DESCRIPTIONS[format_]
     compliance = COMPLIANCE_REMINDERS[product]
     truth = PRODUCT_TRUTH[product]
 
+    if resolved == "yapper_ten_beat":
+        return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
+
+PRODUCT TRUTH: {truth}
+{SHARED_CONSTRAINTS}
+{YAPPER_TEN_BEAT_PROMPT}
+Expand the following stem hook into a complete Yapper ten-beat ad script about {product_ctx}
+
+STEM HOOK:
+{stem}
+
+{compliance}
+
+Write the full script and return ONLY valid JSON with exactly these fields:
+{{
+  "hook": "Beat 1 — first-person hook, pattern interrupt, 1-2 sentences",
+  "body": "Beats 2-8 as a single flowing monologue. 200-350 words. Each beat flows naturally into the next — no headers or beat labels in the output.",
+  "cta": "Beat 9 — single CTA line: see quotes from multiple insurers side by side, free, no sign-up",
+  "visual_notes": "Brief director/editor notes: shot type, text overlays, pacing, music mood"
+}}
+
+Return ONLY the JSON object. No markdown fences, no extra text.
+"""
+
+    format_desc = FORMAT_DESCRIPTIONS[resolved]
     return f"""You are an expert direct-response ad copywriter specializing in insurance advertising.
 
 PRODUCT TRUTH: {truth}
 {SHARED_CONSTRAINTS}
-Expand the following stem hook into a complete {format_} ad script about {product_ctx}
+Expand the following stem hook into a complete {resolved} ad script about {product_ctx}
 
 Ad format: {format_desc}
 

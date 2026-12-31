@@ -9,7 +9,7 @@ from .generator import expand_stem, generate_stems
 from .models import AdFormat, AdScript, ProductLine
 
 PRODUCTS = ["auto", "medicare", "final_expense", "aca"]
-FORMATS = ["yapper", "podcast", "drama", "reaction"]
+FORMATS = ["yapper", "yapper10", "yapper_ten_beat", "podcast", "drama", "reaction"]
 
 
 # ── pretty helpers ────────────────────────────────────────────────────────────
